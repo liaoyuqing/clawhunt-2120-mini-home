@@ -93,7 +93,11 @@ python -m seeds <org_id> <site_id>
    `target_path_not_allowed`。
 5. 任一写操作（新增、修改、删除、批量排序）之后都会删除首页缓存键
    `mini:home:{org_id}:*`，并把 `mini:homever:{org_id}:{site_id}` 版本号自增，
-   保证带版本号的旧快照也不会被再次命中。
+   保证带版本号的旧快照也不会被再次命中。删除用 `SCAN` + `DEL`，不是原子
+   操作：`HomeCache.invalidate` 在扫描结束后重读版本号，若扫描期间有写入
+   改了它就把扫描再来一轮，最多 `MAX_SCAN_ROUNDS`（3）轮。版本号单调递增
+   已经让旧快照不可能命中，重试只是补上固定键的窗口，所以最坏多发一次失效，
+   不会死循环。
 
 ### 页面白名单
 
@@ -118,8 +122,9 @@ pages/  pkg-resource/  pkg-activity/  pkg-course/  pkg-member/
 * 上线时把 `HeaderIamStub` 换成调用 S2-IAM 权限查询的真实网关即可，
   业务代码与接口路径都不用改（`app/authz.py:set_gateway` 用于注入）。
 
-Redis 同理：`app/cache.py:HomeCache` 只依赖 `incr` / `scan_iter` / `delete`
-三个方法，生产用真实 redis 客户端，测试用内存假实现，失效逻辑完全一致。
+Redis 同理：`app/cache.py:HomeCache` 只依赖 `incr` / `get` / `scan_iter` /
+`delete` 四个方法，生产用真实 redis 客户端，测试用内存假实现，失效逻辑
+完全一致。
 
 ## 7. 测试
 
@@ -128,7 +133,7 @@ export CLAWHUNT_TEST_DATABASE_URL="postgresql+psycopg://<user>:<password>@<host>
 pytest -q
 ```
 
-测试会在目标库上建表、清表并跑完 60 条用例。真实输出见
+测试会在目标库上建表、清表并跑完 62 条用例。真实输出见
 `docs/checks/pytest-full.log` 与 `docs/checks/junit.xml`。
 
 逐文件用例数：
@@ -138,10 +143,10 @@ pytest -q
 | `tests/test_config.py` | 4 | 配置缺失即失败 |
 | `tests/test_paths_whitelist.py` | 17 | 白名单正反例 |
 | `tests/test_models_constraints.py` | 5 | 表约束与审计列 |
-| `tests/test_entry_limit.py` | 7 | 入口格限额与并发 |
+| `tests/test_entry_limit.py` | 8 | 入口格限额、并发与事务锁释放 |
 | `tests/test_target_path.py` | 9 | 非法路径 422 |
 | `tests/test_banner_limit.py` | 4 | 轮播限额与时间窗 |
-| `tests/test_cache_invalidation.py` | 3 | 写后删缓存键 |
+| `tests/test_cache_invalidation.py` | 4 | 写后删缓存键与扫描竞态重试 |
 | `tests/test_identity_tenant.py` | 6 | 租户头与权限点 |
 | `tests/test_migration.py` | 2 | 迁移升降级与漂移检查 |
 | `tests/test_seed.py` | 3 | 种子数据 |

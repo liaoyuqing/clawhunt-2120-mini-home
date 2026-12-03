@@ -7,7 +7,7 @@ import pytest
 
 from app.cache import HomeCache, page_key, version_key
 from app.services import home_layout as svc
-from conftest import make_tenant
+from conftest import FakeCache, make_tenant
 
 
 def test_version_key_format():
@@ -66,3 +66,37 @@ def test_any_write_invalidates_home_cache(client, fake_cache, tenant_ids):
 
     # Every write bumped the version counter past the initial 0.
     assert fake_cache.versions[f"mini:homever:{org}:{site}"] >= 4
+
+
+class RacingCache(FakeCache):
+    """Fake client whose first scan is interrupted by a concurrent writer."""
+
+    def __init__(self, counter: str, late_key: str) -> None:
+        super().__init__()
+        self.counter = counter
+        self.late_key = late_key
+        self.injected = False
+
+    def scan_iter(self, match: str | None = None):
+        yield from super().scan_iter(match)
+        if not self.injected:
+            # A writer lands a key (and bumps the version) mid-scan.
+            self.injected = True
+            self.incr(self.counter)
+            self.store[self.late_key] = "snapshot"
+
+
+def test_invalidation_retries_when_a_write_lands_mid_scan():
+    org, site = uuid.uuid4(), uuid.uuid4()
+    counter = version_key(org, site)
+    stale = f"mini:home:{org}:{site}:v1"
+    late = f"mini:home:{org}:{site}:v2"
+    racing = RacingCache(counter, late)
+    racing.store[stale] = "snapshot"
+
+    result = HomeCache(racing).invalidate(org, site)
+
+    assert result.rounds >= 2
+    assert stale in result.deleted_keys
+    assert late not in racing.store
+    assert racing.versions[counter] == result.version + 1

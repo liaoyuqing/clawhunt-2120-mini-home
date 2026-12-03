@@ -10,6 +10,7 @@ import pytest
 from app.errors import LimitExceeded
 from app.services import home_layout as svc
 from conftest import make_tenant
+from sqlalchemy import func, select
 from sqlalchemy.orm import sessionmaker
 
 
@@ -168,3 +169,26 @@ def test_concurrent_enable_never_exceeds_eight(engine, tenant_ids):
     enabled = [r for r in svc.list_entries(check, tenant) if r.enabled]
     assert len(enabled) == 8
     check.close()
+
+
+def test_advisory_lock_is_released_on_rollback(engine, tenant_ids):
+    """pg_advisory_xact_lock is transaction scoped: rollback frees it."""
+    key = svc.advisory_key(tenant_ids["org"], tenant_ids["site"])
+    factory = sessionmaker(bind=engine, expire_on_commit=False, future=True)
+
+    holder = factory()
+    holder.execute(select(func.pg_advisory_xact_lock(key)))
+    probe = factory()
+    held = probe.execute(select(func.pg_try_advisory_xact_lock(key))).scalar_one()
+    assert held is False
+    probe.rollback()
+    probe.close()
+
+    holder.rollback()
+    holder.close()
+
+    after = factory()
+    freed = after.execute(select(func.pg_try_advisory_xact_lock(key))).scalar_one()
+    assert freed is True
+    after.rollback()
+    after.close()

@@ -80,7 +80,11 @@ class FakeCache:
 
     def incr(self, key: str) -> int:
         self.versions[key] = self.versions.get(key, 0) + 1
+        self.store[key] = str(self.versions[key])
         return self.versions[key]
+
+    def get(self, key: str):
+        return self.store.get(key)
 
     def scan_iter(self, match: str | None = None):
         import fnmatch
