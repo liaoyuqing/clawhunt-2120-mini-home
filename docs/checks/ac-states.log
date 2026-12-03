@@ -1,0 +1,17 @@
+AC	状态项	期望值	实测值	证据文件
+AC1	alembic upgrade head	退出码 0，两张表建立	退出码 0，mini_home_entries 与 mini_home_banners 建立，枚举 mini_home_visible_to 建立	docs/checks/alembic-upgrade.log
+AC1	alembic downgrade -1	退出码 0，两张表与枚举删除	退出码 0，两张表与枚举删除，alembic_version 回到基线	docs/checks/alembic-downgrade.log
+AC1	alembic check	退出码 0，无新迁移	退出码 0，输出 No new upgrade operations detected.	docs/checks/alembic-check.log
+AC1	pytest 迁移用例	upgrade/downgrade 往返成功	test_downgrade_one_then_upgrade_head PASSED，test_alembic_check_has_no_drift PASSED	docs/checks/pytest-full.log
+AC2	启用第 9 个入口格	HTTP 422，错误码 entry_limit_exceeded	HTTP 422，body.code=entry_limit_exceeded，前 8 次创建状态码 [201,201,201,201,201,201,201,201]，库内 enabled 计数=8	docs/checks/ac2-entry-limit.json
+AC2	并发启用第 8/9 个	两线程只能一个成功	恰好 1 个 ok、1 个 limit，库内 enabled 计数=8	docs/checks/pytest-full.log
+AC3	target_path=http://evil.example/x	HTTP 422	HTTP 422，body.code=target_path_not_allowed	docs/checks/ac3-target-path.json
+AC3	target_path=pages/../etc/passwd	HTTP 422	HTTP 422，body.code=target_path_not_allowed	docs/checks/ac3-target-path.json
+AC3	target_path=javascript:alert(1)	HTTP 422	HTTP 422，body.code=target_path_not_allowed	docs/checks/ac3-target-path.json
+AC3	target_path=//evil.example/x	HTTP 422	HTTP 422，body.code=target_path_not_allowed	docs/checks/ac3-target-path.json
+AC3	target_path=wx:foo	HTTP 422	HTTP 422，body.code=target_path_not_allowed	docs/checks/ac3-target-path.json
+AC3	正向对照 target_path=pkg-resource/hall/index	HTTP 201	HTTP 201	docs/checks/ac3-target-path.json
+AC4	create 写操作后删首页缓存键	键 mini:home:{org}:* 被删除，版本号自增	状态 201，删除键 ["mini:home:e91b7de8-23fe-4031-8052-473c9f2d3dda:7bc06187-c98d-416a-97e3-b73599f6d0f3:v0"]，键仍存在=false，版本号=11	docs/checks/ac4-cache.json
+AC4	update 写操作后删首页缓存键	键 mini:home:{org}:* 被删除，版本号自增	状态 200，删除键 ["mini:home:e91b7de8-23fe-4031-8052-473c9f2d3dda:7bc06187-c98d-416a-97e3-b73599f6d0f3:v1"]，键仍存在=false，版本号=12	docs/checks/ac4-cache.json
+AC4	reorder 写操作后删首页缓存键	键 mini:home:{org}:* 被删除，版本号自增	状态 200，删除键 ["mini:home:e91b7de8-23fe-4031-8052-473c9f2d3dda:7bc06187-c98d-416a-97e3-b73599f6d0f3:v2"]，键仍存在=false，版本号=13	docs/checks/ac4-cache.json
+AC4	delete 写操作后删首页缓存键	键 mini:home:{org}:* 被删除，版本号自增	状态 204，删除键 ["mini:home:e91b7de8-23fe-4031-8052-473c9f2d3dda:7bc06187-c98d-416a-97e3-b73599f6d0f3:v3"]，键仍存在=false，版本号=14	docs/checks/ac4-cache.json

@@ -1,0 +1,49 @@
+{
+  "version_counter_key": "mini:homever:e91b7de8-23fe-4031-8052-473c9f2d3dda:7bc06187-c98d-416a-97e3-b73599f6d0f3",
+  "steps": [
+    {
+      "step": "create",
+      "status": 201,
+      "stale_key_seeded": "mini:home:e91b7de8-23fe-4031-8052-473c9f2d3dda:7bc06187-c98d-416a-97e3-b73599f6d0f3:v0",
+      "deleted_keys": [
+        "mini:home:e91b7de8-23fe-4031-8052-473c9f2d3dda:7bc06187-c98d-416a-97e3-b73599f6d0f3:v0"
+      ],
+      "stale_key_still_present": false,
+      "version_counter": 11
+    },
+    {
+      "step": "update",
+      "status": 200,
+      "stale_key_seeded": "mini:home:e91b7de8-23fe-4031-8052-473c9f2d3dda:7bc06187-c98d-416a-97e3-b73599f6d0f3:v1",
+      "deleted_keys": [
+        "mini:home:e91b7de8-23fe-4031-8052-473c9f2d3dda:7bc06187-c98d-416a-97e3-b73599f6d0f3:v1"
+      ],
+      "stale_key_still_present": false,
+      "version_counter": 12
+    },
+    {
+      "step": "reorder",
+      "status": 200,
+      "stale_key_seeded": "mini:home:e91b7de8-23fe-4031-8052-473c9f2d3dda:7bc06187-c98d-416a-97e3-b73599f6d0f3:v2",
+      "deleted_keys": [
+        "mini:home:e91b7de8-23fe-4031-8052-473c9f2d3dda:7bc06187-c98d-416a-97e3-b73599f6d0f3:v2"
+      ],
+      "stale_key_still_present": false,
+      "version_counter": 13,
+      "returned_order": [
+        "5c6df478-fa80-442f-b796-3849556425c6",
+        "940ad1e8-0004-4e3b-842e-0b4d5e3afd4d"
+      ]
+    },
+    {
+      "step": "delete",
+      "status": 204,
+      "stale_key_seeded": "mini:home:e91b7de8-23fe-4031-8052-473c9f2d3dda:7bc06187-c98d-416a-97e3-b73599f6d0f3:v3",
+      "deleted_keys": [
+        "mini:home:e91b7de8-23fe-4031-8052-473c9f2d3dda:7bc06187-c98d-416a-97e3-b73599f6d0f3:v3"
+      ],
+      "stale_key_still_present": false,
+      "version_counter": 14
+    }
+  ]
+}

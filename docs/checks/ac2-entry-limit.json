@@ -1,0 +1,18 @@
+{
+  "create_first_8_status_codes": [
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201,
+    201
+  ],
+  "ninth_status": 422,
+  "ninth_body": {
+    "code": "entry_limit_exceeded",
+    "message": "at most 8 enabled entry cells are allowed; disable one before enabling another"
+  },
+  "enabled_rows_in_db": 8
+}

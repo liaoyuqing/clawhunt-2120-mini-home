@@ -1,0 +1,7 @@
+=== pytest（PostgreSQL 16.16 / 库 clawhunt2120_test）===
+$ pytest
+EXIT 0
+
+............................................................             [100%]
+----------- generated xml file: C:\tmp\v2120\docs\checks\junit.xml ------------
+60 passed in 45.23s

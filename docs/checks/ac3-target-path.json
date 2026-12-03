@@ -1,0 +1,48 @@
+{
+  "rejected": [
+    {
+      "target_path": "http://evil.example/x",
+      "status": 422,
+      "body": {
+        "code": "target_path_not_allowed",
+        "message": "target_path is not in the mini-program page whitelist: 'http://evil.example/x'"
+      }
+    },
+    {
+      "target_path": "pages/../etc/passwd",
+      "status": 422,
+      "body": {
+        "code": "target_path_not_allowed",
+        "message": "target_path is not in the mini-program page whitelist: 'pages/../etc/passwd'"
+      }
+    },
+    {
+      "target_path": "javascript:alert(1)",
+      "status": 422,
+      "body": {
+        "code": "target_path_not_allowed",
+        "message": "target_path is not in the mini-program page whitelist: 'javascript:alert(1)'"
+      }
+    },
+    {
+      "target_path": "//evil.example/x",
+      "status": 422,
+      "body": {
+        "code": "target_path_not_allowed",
+        "message": "target_path is not in the mini-program page whitelist: '//evil.example/x'"
+      }
+    },
+    {
+      "target_path": "wx:foo",
+      "status": 422,
+      "body": {
+        "code": "target_path_not_allowed",
+        "message": "target_path is not in the mini-program page whitelist: 'wx:foo'"
+      }
+    }
+  ],
+  "positive_control": {
+    "target_path": "pkg-resource/hall/index",
+    "status": 201
+  }
+}
